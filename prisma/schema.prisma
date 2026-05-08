@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int              @id @default(autoincrement())
+  name      String
+  email     String           @unique
+  createdAt DateTime         @default(now())
+  schedule  ScheduleCourse[]
+}
+
+model Course {
+  id                    Int                  @id @default(autoincrement())
+  code                  String               @unique
+  title                 String
+  description           String?
+  credits               Int
+  createdAt             DateTime             @default(now())
+  prerequisites         CoursePrerequisite[] @relation("CoursePrerequisites")
+  requiredFor           CoursePrerequisite[] @relation("PrerequisiteForCourses")
+  scheduledByUsers      ScheduleCourse[]
+}
+
+model CoursePrerequisite {
+  id             Int    @id @default(autoincrement())
+  courseId       Int
+  prerequisiteId Int
+  course         Course @relation("CoursePrerequisites", fields: [courseId], references: [id], onDelete: Cascade)
+  prerequisite   Course @relation("PrerequisiteForCourses", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, prerequisiteId])
+}
+
+model ScheduleCourse {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  courseId  Int
+  term      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
