@@ -1,29 +1,40 @@
-# Course Planner Backend
+# Course Planner
 
-Phase 1 backend/database project for a Course Planner app.
+Full-stack Course Planner app built with Next.js, PostgreSQL, and Prisma.
+
+The original Express backend files are still kept in `src/` during the conversion. The main app now runs through Next.js, and the API routes live under `app/api`.
 
 ## Tech Stack
 
-- Node.js
-- Express.js
+- Next.js
+- React
 - PostgreSQL
 - Prisma ORM
+- Express.js kept temporarily for reference/backward compatibility
 
 ## Project Structure
 
 ```text
 .
+├── app
+│   ├── api
+│   │   ├── courses
+│   │   └── users
+│   ├── globals.css
+│   ├── layout.js
+│   └── page.js
+├── lib
+│   └── prisma.js
 ├── prisma
+│   ├── migrations
 │   ├── schema.prisma
 │   └── seed.js
 ├── src
 │   ├── routes
-│   │   ├── courseRoutes.js
-│   │   └── userRoutes.js
 │   ├── prismaClient.js
 │   └── server.js
 ├── .env.example
-├── .gitignore
+├── next.config.js
 ├── package.json
 └── README.md
 ```
@@ -66,11 +77,13 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/course_planner?schem
 PORT=3000
 ```
 
-### 3. Create the PostgreSQL database
+### 3. Create or reuse the PostgreSQL database
 
-Create a PostgreSQL database named `course_planner`, or change the database name in `.env`.
+Use the same PostgreSQL database from Phase 1. The Prisma schema and existing migration were kept intact.
 
 ### 4. Run Prisma migration
+
+If your database already has the migration applied, you do not need to run it again. For a fresh database, run:
 
 ```bash
 npm run prisma:migrate -- --name init
@@ -82,142 +95,70 @@ npm run prisma:migrate -- --name init
 npm run seed
 ```
 
-### 6. Start the server
-
-For development:
+### 6. Start the Next.js app
 
 ```bash
 npm run dev
 ```
 
-For normal start:
-
-```bash
-npm start
-```
-
-The API runs at:
+Open:
 
 ```text
 http://localhost:3000
 ```
 
-## API Endpoints
+## Next.js API Endpoints
 
 ### Users
 
-Create a user:
-
-```http
-POST /api/users
-```
-
-Body:
-
-```json
-{
-  "name": "Alice Student",
-  "email": "alice@example.com"
-}
-```
-
-Get all users:
-
-```http
-GET /api/users
-```
+- `POST /api/users`
+- `GET /api/users`
 
 ### Courses
 
-Create a course:
-
-```http
-POST /api/courses
-```
-
-Body:
-
-```json
-{
-  "code": "CS401",
-  "title": "Operating Systems",
-  "description": "Processes, memory, filesystems, and concurrency.",
-  "credits": 3
-}
-```
-
-Get all courses:
-
-```http
-GET /api/courses
-```
-
-Get one course:
-
-```http
-GET /api/courses/:id
-```
+- `POST /api/courses`
+- `GET /api/courses`
+- `GET /api/courses/:courseId`
 
 ### Course Prerequisites
 
-Add a prerequisite:
-
-```http
-POST /api/courses/:courseId/prerequisites
-```
-
-Body:
-
-```json
-{
-  "prerequisiteId": 1
-}
-```
-
-Get prerequisites for a course:
-
-```http
-GET /api/courses/:courseId/prerequisites
-```
+- `POST /api/courses/:courseId/prerequisites`
+- `GET /api/courses/:courseId/prerequisites`
 
 ### User Schedule
 
-Add a course to a user's schedule:
+- `POST /api/users/:userId/schedule`
+- `GET /api/users/:userId/schedule`
+- `DELETE /api/users/:userId/schedule/:courseId`
 
-```http
-POST /api/users/:userId/schedule
+## Frontend
+
+The home page lets you:
+
+- View courses from the database.
+- Select a student.
+- Add courses to the selected student's schedule.
+- Remove courses from the selected student's schedule.
+
+Seed data includes a sample user:
+
+```text
+student@example.com
 ```
 
-Body:
+## Temporary Express Scripts
 
-```json
-{
-  "courseId": 1,
-  "term": "Fall 2026"
-}
+The old Express backend has not been deleted yet.
+
+```bash
+npm run express:dev
+npm run express:start
 ```
 
-Get a user's schedule:
+Use the Next.js scripts for the converted full-stack app:
 
-```http
-GET /api/users/:userId/schedule
+```bash
+npm run dev
+npm run build
+npm start
 ```
-
-Remove a course from a user's schedule:
-
-```http
-DELETE /api/users/:userId/schedule/:courseId
-```
-
-## Seed Courses
-
-The seed file adds these sample courses:
-
-- CS101 Introduction to Programming
-- CS102 Object-Oriented Programming
-- CS201 Data Structures
-- CS202 Discrete Mathematics
-- CS301 Algorithms
-- CPE210 Digital Logic Design
-- CPE310 Computer Organization
-- CS350 Database Systems
